@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #1f2937;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      margin: 1rem;
+      padding: 2rem;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    h1 { margin: 0 0 1.5rem; font-size: 1.5rem; text-align: center; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+    input[type="email"], input[type="password"] {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    input:focus { outline: 2px solid #4f46e5; outline-offset: 1px; border-color: #4f46e5; }
+    input[aria-invalid="true"] { border-color: #dc2626; }
+    .error { min-height: 1.1rem; margin-top: 0.25rem; font-size: 0.8rem; color: #dc2626; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; font-size: 0.9rem; }
+    .row label { display: inline; margin: 0; font-weight: normal; }
+    a { color: #4f46e5; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      border: 0;
+      border-radius: 8px;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    .message { margin-top: 1rem; text-align: center; font-size: 0.9rem; color: #15803d; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="username" required>
+        <div class="error" id="email-error" role="alert"></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required minlength="8">
+        <div class="error" id="password-error" role="alert"></div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="remember" name="remember"> Remember me</label>
+        <a href="#">Forgot password?</a>
+      </div>
+      <button type="submit">Sign in</button>
+      <div class="message" id="form-message" role="status"></div>
+    </form>
+  </main>
+
+  <script>
+    // Client-side only: there is no backend, so a valid form just shows a message.
+    var MIN_PASSWORD_LENGTH = 8;
+
+    function validateLogin(email, password) {
+      var errors = {};
+      var trimmedEmail = String(email || "").trim();
+      var pwd = String(password || "");
+
+      if (!trimmedEmail) {
+        errors.email = "Email is required.";
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        errors.email = "Enter a valid email address.";
+      }
+
+      if (!pwd) {
+        errors.password = "Password is required.";
+      } else if (pwd.length < MIN_PASSWORD_LENGTH) {
+        errors.password = "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.";
+      }
+
+      return errors;
+    }
+
+    if (typeof document !== "undefined") {
+      var form = document.getElementById("login-form");
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var emailInput = document.getElementById("email");
+        var passwordInput = document.getElementById("password");
+        var message = document.getElementById("form-message");
+        var errors = validateLogin(emailInput.value, passwordInput.value);
+
+        [["email", emailInput], ["password", passwordInput]].forEach(function (pair) {
+          var name = pair[0], input = pair[1];
+          document.getElementById(name + "-error").textContent = errors[name] || "";
+          input.setAttribute("aria-invalid", errors[name] ? "true" : "false");
+        });
+
+        if (Object.keys(errors).length > 0) {
+          message.textContent = "";
+          (errors.email ? emailInput : passwordInput).focus();
+          return;
+        }
+
+        message.textContent = "Signed in as " + emailInput.value.trim() + " (demo only, no backend).";
+        passwordInput.value = "";
+      });
+    }
+  </script>
+</body>
+</html>
