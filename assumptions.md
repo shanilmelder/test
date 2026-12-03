@@ -1,0 +1,6 @@
+- The repository was empty, so the login screen lives in a single self-contained `index.html` at the repo root (inline CSS and JS, no dependencies).
+- "No backend" means submitting never sends anything over the network: valid input only shows a "Signed in as ..." demo message and clears the password field.
+- Validation rules chosen: email is required and must look like `name@domain.tld`; password is required and must be at least 8 characters.
+- "Forgot password?" is a placeholder link (`#`) because there is nothing to link to.
+- Tests use Node's built-in runner (`node --test`, no packages). They read `index.html` and run its inline script in `vm`, with a small fake DOM for the submit handler.
+- No browser (Playwright, etc.) was available in this environment, so the page was not rendered or checked visually. The repo has no linter or type checker to run.
