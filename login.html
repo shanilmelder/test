@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in</title>
+</head>
+<body>
+  <main>
+    <h1>Sign in</h1>
+    <form id="login-form" method="post">
+      <fieldset>
+        <legend>Your account</legend>
+        <p>
+          <label for="email">Email</label><br>
+          <input type="email" id="email" name="email" autocomplete="username" required>
+        </p>
+        <p>
+          <label for="password">Password</label><br>
+          <input type="password" id="password" name="password" autocomplete="current-password" required minlength="8">
+        </p>
+        <p>
+          <input type="checkbox" id="remember" name="remember">
+          <label for="remember">Remember me</label>
+        </p>
+        <p>
+          <button type="submit">Sign in</button>
+        </p>
+        <p>
+          <a href="#">Forgot password?</a>
+        </p>
+      </fieldset>
+    </form>
+    <p>No account? <a href="register.html">Register</a></p>
+  </main>
+</body>
+</html>

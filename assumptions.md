@@ -11,3 +11,9 @@
 - Contact No rules: required, digits with optional leading `+`, spaces, dashes and parentheses allowed, and 7 to 15 digits in total (the E.164 maximum). No country-specific format is enforced.
 - With no backend, a valid submission only shows a "Thanks, <name>! Registration received (demo only, no backend)." message and clears the form. Nothing is stored or sent.
 - `register.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only. The repo has no linter or type checker.
+- The plain-HTML login page is a new `login.html` instead of a change to `index.html`: the existing page uses inline CSS and JavaScript and has its own tests, while this request asks for plain HTML only.
+- `login.html` has no CSS and no JavaScript at all. Validation is only the browser's built-in checks. The attributes are the same as `index.html` (`required`, `type="email"`, `minlength="8"`), but enforcement is the browser's own, so email checking is looser: the browser accepts addresses with no dot in the domain, such as `a@b`.
+- There is no backend, so a valid submit sends a POST to the page's own URL (the form uses `method="post"` with no `action`). Static servers reject it (e.g. 501 from `python3 -m http.server`, 405 on most static hosts) and nothing is stored. `post` is kept so the password never appears in the URL or history.
+- The fields sit inside a `fieldset` with the legend "Your account", and `<br>` puts each label above its input, since no CSS is allowed.
+- `login.html` is not linked from `index.html` or `register.html`, because the brief says not to change existing pages.
+- `login.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only.

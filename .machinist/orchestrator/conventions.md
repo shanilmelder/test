@@ -1,0 +1,18 @@
+# Conventions
+
+- No CLAUDE.md or AGENTS.md in the repo.
+- Each page is one self-contained HTML file at the repo root; no external assets,
+  no frameworks, no npm packages.
+- No backend: forms have no `action` attribute and pages make no network calls
+  (`fetch`/`XMLHttpRequest`); tests assert this.
+- Tests: `node:test` + `node:assert`, one `test/<page>.test.js` per page, reading the
+  HTML with `fs` and asserting with regexes; inline JS is exercised via `node:vm`.
+  First line comment: `// Run with: node --test`.
+- Style: 2-space indent, `<!DOCTYPE html>`, `lang="en"`, `<label for=...>` on every
+  input, `autocomplete` hints on credential fields.
+- Every unclear choice goes as one line in `assumptions.md` (append, don't rewrite).
+- Regex-based HTML tests: strip `<!-- -->` comments before positive assertions, check
+  controls sit inside the `<form>`, and mutation-check new tests (temporarily break the
+  page, see the test fail, restore with `git checkout --`).
+- assumptions.md lines must describe real behaviour; reviewers check them (e.g. a POST to
+  a static host returns 501/405 — reproduce with `python3 -m http.server` + `curl -X POST`).
