@@ -6,3 +6,7 @@
   Form uses `method="post"` so the password never lands in the URL.
 - 2026-12-08: `login.html` keeps `minlength="8"` on the password for parity with
   `index.html`; flagged as an open question in the PR (sign-in forms may not want it).
+- 2026-12-09: Issue #4 "Remove the register page" names `internal/controlplane/web`,
+  a server endpoint, `npm test` and `go test`, none of which exist. Proceeded instead of
+  stopping: deleted `register.html`, removed its links, and rely on the static host's 404
+  for the old URL. Checks stay `node --test`.
