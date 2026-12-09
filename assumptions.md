@@ -17,3 +17,7 @@
 - The fields sit inside a `fieldset` with the legend "Your account", and `<br>` puts each label above its input, since no CSS is allowed.
 - `login.html` is not linked from `index.html` or `register.html`, because the brief says not to change existing pages.
 - `login.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only.
+- The register-page issue names `internal/controlplane/web`, a `dist` folder, a server endpoint, `npm test` and `go test ./...`; none exist in this static-HTML repo, so the removal was mapped onto the root pages (`register.html`, `index.html`, `login.html`) and `node --test`.
+- With no server, nothing has to reject `/register.html`: the file is deleted, so a static host returns 404 for it (checked with `python3 -m http.server`).
+- The `.footer` CSS rule in `index.html` was removed along with the register link, since nothing else used it.
+- `test/no-register.test.js` checks all of each root `.html` page (comments stripped), including inline scripts, not only visible text, matching the `grep` in the acceptance criteria.

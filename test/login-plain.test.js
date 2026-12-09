@@ -45,14 +45,9 @@ test("remember me checkbox has a label", () => {
   assert.match(live, /<label for="remember">Remember me<\/label>/);
 });
 
-test("submit button, forgot password link and register link", () => {
+test("submit button and forgot password link", () => {
   assert.match(live, /<button type="submit">Sign in<\/button>/);
   assert.match(live, /<a href="#">Forgot password\?<\/a>/);
-  assert.match(live, /No account\? <a href="register\.html">Register<\/a>/);
-});
-
-test("register.html (the link target) exists", () => {
-  assert.ok(fs.existsSync(path.join(root, "register.html")));
 });
 
 test("inputs and submit button are inside the single form", () => {
