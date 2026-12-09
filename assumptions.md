@@ -4,18 +4,11 @@
 - "Forgot password?" is a placeholder link (`#`) because there is nothing to link to.
 - Tests use Node's built-in runner (`node --test`, no packages). They read `index.html` and run its inline script in `vm`, with a small fake DOM for the submit handler.
 - No browser (Playwright, etc.) was available in this environment, so the page was not rendered or checked visually. The repo has no linter or type checker to run.
-- Registration form lives in a new self-contained `register.html` (same look as the login page). The login page links to it ("Register") and it links back ("Sign in").
-- Registration has only the three requested fields (Full Name, Email, Contact No) with no password, since none was asked for.
-- Full Name rules: required, at least 2 characters, must start with a letter and contain only letters (including accented), spaces, apostrophes, hyphens and dots.
-- Email rules match the login page: required, must look like `name@domain.tld`.
-- Contact No rules: required, digits with optional leading `+`, spaces, dashes and parentheses allowed, and 7 to 15 digits in total (the E.164 maximum). No country-specific format is enforced.
-- With no backend, a valid submission only shows a "Thanks, <name>! Registration received (demo only, no backend)." message and clears the form. Nothing is stored or sent.
-- `register.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only. The repo has no linter or type checker.
 - The plain-HTML login page is a new `login.html` instead of a change to `index.html`: the existing page uses inline CSS and JavaScript and has its own tests, while this request asks for plain HTML only.
 - `login.html` has no CSS and no JavaScript at all. Validation is only the browser's built-in checks. The attributes are the same as `index.html` (`required`, `type="email"`, `minlength="8"`), but enforcement is the browser's own, so email checking is looser: the browser accepts addresses with no dot in the domain, such as `a@b`.
 - There is no backend, so a valid submit sends a POST to the page's own URL (the form uses `method="post"` with no `action`). Static servers reject it (e.g. 501 from `python3 -m http.server`, 405 on most static hosts) and nothing is stored. `post` is kept so the password never appears in the URL or history.
 - The fields sit inside a `fieldset` with the legend "Your account", and `<br>` puts each label above its input, since no CSS is allowed.
-- `login.html` is not linked from `index.html` or `register.html`, because the brief says not to change existing pages.
+- `login.html` is not linked from `index.html`, because the brief says not to change existing pages.
 - `login.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only.
 - The register-page issue names `internal/controlplane/web`, a `dist` folder, a server endpoint, `npm test` and `go test ./...`; none exist in this static-HTML repo, so the removal was mapped onto the root pages (`register.html`, `index.html`, `login.html`) and `node --test`.
 - With no server, nothing has to reject `/register.html`: the file is deleted, so a static host returns 404 for it (checked with `python3 -m http.server`).

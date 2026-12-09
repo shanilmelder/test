@@ -23,6 +23,6 @@ test("no page links to registration or uses sign-up wording", () => {
     const live = html.replace(/<!--[\s\S]*?-->/g, "");
     assert.doesNotMatch(live, /register/i, `${page} mentions register`);
     assert.doesNotMatch(live, /sign[\s-]*up/i, `${page} mentions sign up`);
-    assert.doesNotMatch(live, /create (an |your )?account/i, `${page} offers to create an account`);
+    assert.doesNotMatch(live, /create\s+(a\s+|an\s+|your\s+|new\s+)*account/i, `${page} offers to create an account`);
   }
 });
