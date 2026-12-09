@@ -16,3 +16,7 @@
   page, see the test fail, restore with `git checkout --`).
 - assumptions.md lines must describe real behaviour; reviewers check them (e.g. a POST to
   a static host returns 501/405 — reproduce with `python3 -m http.server` + `curl -X POST`).
+- Removing a feature: delete its page and test, its links, now-unused CSS, and any
+  assumptions.md lines describing it (assumptions.md is otherwise append-only).
+- Issues may be written for a different stack (e.g. "control plane", Go, npm); map the
+  intent onto this static repo and record the mapping in assumptions.md.
