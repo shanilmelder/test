@@ -20,3 +20,10 @@
   assumptions.md lines describing it (assumptions.md is otherwise append-only).
 - Issues may be written for a different stack (e.g. "control plane", Go, npm); map the
   intent onto this static repo and record the mapping in assumptions.md.
+- Pages may now use separate `.css`/`.js` files at the repo root (login.html does); keep
+  them dependency-free and openable via `file://`.
+- Busy/loading buttons use `aria-disabled="true"` + a JS guard, never `disabled`, so
+  keyboard focus is not dropped. Toggle buttons that change their label do not also use
+  `aria-pressed`.
+- Test exemptions (e.g. the "Sign up" placeholder in no-register.test.js) must match the
+  exact allowed markup and come with negative samples proving near-misses still fail.
