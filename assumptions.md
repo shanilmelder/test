@@ -4,13 +4,20 @@
 - "Forgot password?" is a placeholder link (`#`) because there is nothing to link to.
 - Tests use Node's built-in runner (`node --test`, no packages). They read `index.html` and run its inline script in `vm`, with a small fake DOM for the submit handler.
 - No browser (Playwright, etc.) was available in this environment, so the page was not rendered or checked visually. The repo has no linter or type checker to run.
-- The plain-HTML login page is a new `login.html` instead of a change to `index.html`: the existing page uses inline CSS and JavaScript and has its own tests, while this request asks for plain HTML only.
-- `login.html` has no CSS and no JavaScript at all. Validation is only the browser's built-in checks. The attributes are the same as `index.html` (`required`, `type="email"`, `minlength="8"`), but enforcement is the browser's own, so email checking is looser: the browser accepts addresses with no dot in the domain, such as `a@b`.
-- There is no backend, so a valid submit sends a POST to the page's own URL (the form uses `method="post"` with no `action`). Static servers reject it (e.g. 501 from `python3 -m http.server`, 405 on most static hosts) and nothing is stored. `post` is kept so the password never appears in the URL or history.
-- The fields sit inside a `fieldset` with the legend "Your account", and `<br>` puts each label above its input, since no CSS is allowed.
-- `login.html` is not linked from `index.html`, because the brief says not to change existing pages.
-- `login.html` was not rendered in a browser, because none is available here. It is covered by the `node --test` tests only.
 - The register-page issue names `internal/controlplane/web`, a `dist` folder, a server endpoint, `npm test` and `go test ./...`; none exist in this static-HTML repo, so the removal was mapped onto the root pages (`register.html`, `index.html`, `login.html`) and `node --test`.
 - With no server, nothing has to reject `/register.html`: the file is deleted, so a static host returns 404 for it (checked with `python3 -m http.server`).
 - The `.footer` CSS rule in `index.html` was removed along with the register link, since nothing else used it.
 - `test/no-register.test.js` checks all of each root `.html` page (comments stripped), including inline scripts, not only visible text, matching the `grep` in the acceptance criteria.
+- `login.html` asks for an email only (not "email or username"), following the issue's field table.
+- `login.js` uses the same email rule as `index.html` (`/^[^\s@]+@[^\s@]+\.[^\s@]+$/`, after trimming), so `a@b` is rejected.
+- `test/no-register.test.js` now ignores `<a href="#">Sign up</a>` placeholder links before its sign-up check, because the issue asks for a "Sign up" placeholder link; a Sign up link with any other href, other sign-up wording, and "register" / "create account" still fail.
+- A valid submit shows a mocked loading state for exactly 1000 ms (`setTimeout`); submits during loading (e.g. Enter in an input) are ignored by a `loading` flag, not only by the disabled button.
+- Typing (`input` event) only re-checks a field whose error is already shown: the error is cleared or updated, and a new error never appears from typing alone; errors first appear on blur or submit.
+- The colours are CSS custom properties on `:root` in `styles.css`; `test/login-page.test.js` computes their WCAG contrast ratios (4.5:1 for text, 3:1 for border and focus ring), and the proposed palette passed unchanged.
+- The "Remember me" checkbox is visual only: `login.js` never reads it and nothing is stored.
+- No Lighthouse or cross-browser run was possible here (no browser), so Lighthouse accessibility, Chrome/Firefox/Safari/Edge, 320/768/1440px layout, keyboard and screen-reader checks are manual.
+- Nothing links to the new `login.html` from `index.html`, because `index.html` must not change.
+- The new `login.html` was not rendered in a browser, because none is available here; it is covered by the `node --test` tests only.
+- `test/login-plain.test.js` was deleted: it asserted the old `login.html` had no CSS or JavaScript, which the new page contradicts.
+- The success message is a fixed string that echoes neither email nor password, and the form keeps its values after success.
+- The "Sign up" link sits below the form (outside it) in a "New here?" line, since it is not a form control; "Forgot password?" sits inside the form next to Remember me.

@@ -6,6 +6,8 @@ const path = require("node:path");
 
 const root = path.join(__dirname, "..");
 const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html"));
+// Placeholder "Sign up" links (href="#") are allowed; they lead nowhere.
+const PLACEHOLDER_SIGN_UP = /<a\s[^>]*href="#"[^>]*>\s*Sign up\s*<\/a>/gi;
 
 test("register.html no longer exists at the repo root", () => {
   assert.ok(!fs.existsSync(path.join(root, "register.html")));
@@ -22,7 +24,21 @@ test("no page links to registration or uses sign-up wording", () => {
     // Markup with HTML comments removed, so commented-out code cannot dodge or trip a check.
     const live = html.replace(/<!--[\s\S]*?-->/g, "");
     assert.doesNotMatch(live, /register/i, `${page} mentions register`);
-    assert.doesNotMatch(live, /sign[\s-]*up/i, `${page} mentions sign up`);
+    const withoutPlaceholders = live.replace(PLACEHOLDER_SIGN_UP, "");
+    assert.doesNotMatch(withoutPlaceholders, /sign[\s-]*up/i, `${page} mentions sign up`);
     assert.doesNotMatch(live, /create\s+(a\s+|an\s+|your\s+|new\s+)*account/i, `${page} offers to create an account`);
+  }
+});
+
+test("only placeholder Sign up links are exempt", () => {
+  const strip = (s) => s.replace(PLACEHOLDER_SIGN_UP, "");
+  assert.strictEqual(strip('<p>New? <a href="#">Sign up</a></p>'), "<p>New? </p>");
+  for (const sample of [
+    '<a href="register.html">Sign up</a>',
+    '<a href="/signup">Sign up</a>',
+    '<a href="#">Sign up now</a>',
+    '<button>Sign up</button>',
+  ]) {
+    assert.match(strip(sample), /sign[\s-]*up/i, sample);
   }
 });
