@@ -10,3 +10,10 @@
   a server endpoint, `npm test` and `go test`, none of which exist. Proceeded instead of
   stopping: deleted `register.html`, removed its links, and rely on the static host's 404
   for the old URL. Checks stay `node --test`.
+- 2026-12-10: Issue #6 (static login page with HTML/CSS/JS) reuses the name `login.html`
+  the owner had just deleted; the old `test/login-plain.test.js` goes with it. The issue's
+  "Sign up" placeholder link conflicts with `test/no-register.test.js`; the spec decides.
+- 2026-12-10: Issue #6 resolved the "Sign up" conflict by exempting only the exact
+  `<a href="#">Sign up</a>` placeholder in `test/no-register.test.js`. Review changed the
+  spec: loading uses `aria-disabled` instead of `disabled` (keyboard focus), and the
+  password toggle drops `aria-pressed` (its label changes Show/Hide instead).
