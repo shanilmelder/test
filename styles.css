@@ -144,7 +144,7 @@ a {
   cursor: pointer;
 }
 
-.primary:disabled {
+.primary[aria-disabled="true"] {
   cursor: progress;
   opacity: 0.85;
 }

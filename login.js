@@ -63,6 +63,8 @@ function init() {
       checkField(field);
     });
     field.input.addEventListener("input", function () {
+      // Any edit makes an earlier success message stale.
+      status.textContent = "";
       // Only re-check an error that is already shown; typing never adds a new one.
       if (field.error.textContent) {
         checkField(field);
@@ -75,7 +77,6 @@ function init() {
     var reveal = password.type === "password";
     password.type = reveal ? "text" : "password";
     toggle.textContent = reveal ? "Hide" : "Show";
-    toggle.setAttribute("aria-pressed", reveal ? "true" : "false");
   });
 
   form.addEventListener("submit", function (event) {
@@ -97,13 +98,14 @@ function init() {
     }
 
     loading = true;
-    submitButton.disabled = true;
+    // aria-disabled, not disabled, so the pressed button keeps keyboard focus.
+    submitButton.setAttribute("aria-disabled", "true");
     submitButton.setAttribute("aria-busy", "true");
     submitButton.textContent = "Signing in…";
 
     setTimeout(function () {
       loading = false;
-      submitButton.disabled = false;
+      submitButton.removeAttribute("aria-disabled");
       submitButton.removeAttribute("aria-busy");
       submitButton.textContent = "Sign in";
       status.textContent = SUCCESS_MESSAGE;

@@ -21,3 +21,4 @@
 - `test/login-plain.test.js` was deleted: it asserted the old `login.html` had no CSS or JavaScript, which the new page contradicts.
 - The success message is a fixed string that echoes neither email nor password, and the form keeps its values after success.
 - The "Sign up" link sits below the form (outside it) in a "New here?" line, since it is not a form control; "Forgot password?" sits inside the form next to Remember me.
+- Blur validates a field even if the user never typed in it, so tabbing past an empty field shows its "required" error.

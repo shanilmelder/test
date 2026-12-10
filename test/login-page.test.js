@@ -71,7 +71,7 @@ test("inputs have the right types, constraints and autocomplete, inside the form
   const toggle = tag(form, /<button[^>]*\bid="toggle-password"[^>]*>/, "toggle");
   assert.match(toggle, /\stype="button"/);
   assert.match(toggle, /\saria-controls="password"/);
-  assert.match(toggle, /\saria-pressed="false"/);
+  assert.doesNotMatch(toggle, /aria-pressed/);
 });
 
 // 4
@@ -96,6 +96,18 @@ test("error regions are wired with aria-describedby and aria-live", () => {
   assert.doesNotMatch(live, /remember-error/);
   assert.doesNotMatch(live, /aria-invalid/);
   assert.match(live, /<div id="form-status" class="status" role="status" aria-live="polite"><\/div>/);
+});
+
+test("every for, aria-describedby and aria-controls names an existing id", () => {
+  const ids = new Set([...live.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const refs = [];
+  for (const m of live.matchAll(/\s(for|aria-describedby|aria-controls)="([^"]*)"/g)) {
+    for (const id of m[2].split(/\s+/).filter(Boolean)) refs.push([m[1], id]);
+  }
+  assert.ok(refs.length >= 5, "references were found");
+  for (const [attr, id] of refs) {
+    assert.ok(ids.has(id), `${attr}="${id}" has no matching id`);
+  }
 });
 
 // 6
@@ -153,7 +165,7 @@ function load() {
     password: makeEl({ type: "password" }),
     "email-error": makeEl(),
     "password-error": makeEl(),
-    "toggle-password": makeEl({ type: "button", textContent: "Show", attributes: { "aria-pressed": "false" } }),
+    "toggle-password": makeEl({ type: "button", textContent: "Show" }),
     submit: makeEl({ type: "submit", textContent: "Sign in" }),
     "form-status": makeEl(),
   };
@@ -278,7 +290,8 @@ test("valid submit shows a loading state, ignores repeats, then succeeds", () =>
   els.email.value = " user@example.com ";
   els.password.value = "password123";
   assert.ok(submit());
-  assert.strictEqual(els.submit.disabled, true);
+  assert.strictEqual(els.submit.disabled, false, "not disabled, so focus stays");
+  assert.strictEqual(els.submit.getAttribute("aria-disabled"), "true");
   assert.strictEqual(els.submit.getAttribute("aria-busy"), "true");
   assert.strictEqual(els.submit.textContent, "Signing in…");
   assert.strictEqual(timers.length, 1);
@@ -287,8 +300,11 @@ test("valid submit shows a loading state, ignores repeats, then succeeds", () =>
   assert.ok(submit(), "repeat submit is still prevented");
   assert.strictEqual(timers.length, 1, "repeat submit during loading is ignored");
 
+  assert.strictEqual(els.submit.disabled, false);
+
   timers[0].fn();
   assert.strictEqual(els.submit.disabled, false);
+  assert.strictEqual(els.submit.getAttribute("aria-disabled"), null);
   assert.strictEqual(els.submit.textContent, "Sign in");
   assert.strictEqual(els.submit.getAttribute("aria-busy"), null);
   assert.strictEqual(els["form-status"].textContent, SUCCESS);
@@ -310,18 +326,29 @@ test("valid submit shows a loading state, ignores repeats, then succeeds", () =>
   assert.strictEqual(timers.length, 2);
 });
 
+test("editing a field after success clears the success message", () => {
+  const { els, timers, submit } = load();
+  els.email.value = "user@example.com";
+  els.password.value = "password123";
+  submit();
+  timers[0].fn();
+  assert.strictEqual(els["form-status"].textContent, SUCCESS);
+  els.email.value = "user@example.co";
+  els.email.fire("input");
+  assert.strictEqual(els["form-status"].textContent, "");
+});
+
 // 15
-test("show password toggle flips type, text and aria-pressed", () => {
+test("show password toggle flips type and text", () => {
   const { els, timers } = load();
   const toggle = els["toggle-password"];
   toggle.fire("click");
   assert.strictEqual(els.password.type, "text");
   assert.strictEqual(toggle.textContent, "Hide");
-  assert.strictEqual(toggle.getAttribute("aria-pressed"), "true");
   toggle.fire("click");
   assert.strictEqual(els.password.type, "password");
   assert.strictEqual(toggle.textContent, "Show");
-  assert.strictEqual(toggle.getAttribute("aria-pressed"), "false");
+  assert.strictEqual(toggle.getAttribute("aria-pressed"), null);
   assert.strictEqual(els.password.focusCount + els.email.focusCount, 0, "focus not moved");
   assert.strictEqual(timers.length, 0);
 });

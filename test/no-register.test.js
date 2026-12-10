@@ -7,7 +7,7 @@ const path = require("node:path");
 const root = path.join(__dirname, "..");
 const pages = fs.readdirSync(root).filter((f) => f.endsWith(".html"));
 // Placeholder "Sign up" links (href="#") are allowed; they lead nowhere.
-const PLACEHOLDER_SIGN_UP = /<a\s[^>]*href="#"[^>]*>\s*Sign up\s*<\/a>/gi;
+const PLACEHOLDER_SIGN_UP = /<a href="#">\s*Sign up\s*<\/a>/gi;
 
 test("register.html no longer exists at the repo root", () => {
   assert.ok(!fs.existsSync(path.join(root, "register.html")));
@@ -38,6 +38,9 @@ test("only placeholder Sign up links are exempt", () => {
     '<a href="/signup">Sign up</a>',
     '<a href="#">Sign up now</a>',
     '<button>Sign up</button>',
+    '<a href="/signup" data-href="#">Sign up</a>',
+    '<a href="/join" href="#">Sign up</a>',
+    '<a href="#" onclick="go()">Sign up</a>',
   ]) {
     assert.match(strip(sample), /sign[\s-]*up/i, sample);
   }
